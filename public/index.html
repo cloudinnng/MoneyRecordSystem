@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>麻将记账</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- 进场：输入昵称 -->
+  <section id="view-join" class="view view-active">
+    <div class="join-panel">
+      <h1 class="brand">麻将记账</h1>
+      <p class="hint">输入昵称加入，下次自动记住</p>
+      <form id="join-form" class="join-form">
+        <label class="sr-only" for="nickname-input">昵称</label>
+        <input
+          id="nickname-input"
+          type="text"
+          maxlength="16"
+          placeholder="你的昵称"
+          autocomplete="nickname"
+          required
+        />
+        <button type="submit" id="join-btn">进入</button>
+      </form>
+      <p id="join-error" class="error" hidden></p>
+    </div>
+  </section>
+
+  <!-- 主界面 -->
+  <section id="view-main" class="view">
+    <header class="top-bar">
+      <div class="me-block">
+        <span class="me-label" id="me-name">—</span>
+        <span class="me-balance" id="me-balance">0</span>
+      </div>
+      <button type="button" id="btn-change-name" class="btn-text">换昵称</button>
+    </header>
+
+    <section class="panel">
+      <h2 class="panel-title" id="users-title">所有玩家</h2>
+      <ul id="user-list" class="user-list"></ul>
+      <div class="all-actions" id="all-actions">
+        <div class="all-btn-row">
+          <button type="button" id="btn-pay-all" class="btn btn-pay">向所有人付款</button>
+          <button type="button" id="btn-recv-all" class="btn btn-recv">向所有人收款</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">全局流水</h2>
+      <ul id="history-list" class="history-list"></ul>
+    </section>
+  </section>
+
+  <!-- 金额选择弹窗：点数字即进入确认（省掉「下一步」） -->
+  <div id="amount-overlay" class="overlay" hidden>
+    <div class="modal modal-amount" role="dialog" aria-modal="true" aria-labelledby="amount-title">
+      <h3 id="amount-title">选择金额</h3>
+      <p id="amount-hint" class="modal-hint"></p>
+      <div id="amount-grid" class="amount-grid" role="listbox" aria-label="金额"></div>
+      <div class="modal-actions">
+        <button type="button" id="amount-cancel" class="btn btn-muted">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认弹窗：选完金额后再确认 -->
+  <div id="confirm-overlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h3 id="confirm-title">确认操作</h3>
+      <p id="confirm-message"></p>
+      <div class="modal-actions">
+        <button type="button" id="confirm-cancel" class="btn btn-muted">取消</button>
+        <button type="button" id="confirm-ok" class="btn btn-pay">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
