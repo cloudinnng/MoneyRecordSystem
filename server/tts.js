@@ -95,10 +95,46 @@ function formatPaySpeech(entry) {
 }
 
 /**
- * @param {Array<{ fromId: string, toId: string, amount: number }>} entries
+ * 向所有人收/付款：多笔流水合并为单次播报文案
+ * - 付款：张三向所有人各付款100
+ * - 收款：张三向所有人各收款100
+ * @param {Array<{ fromId: string, toId: string, amount: number, type?: string }>} entries
+ * @param {(id: string) => string} nicknameOf
+ * @returns {string}
+ */
+function formatBulkPaySpeech(entries, nicknameOf) {
+  const first = entries[0];
+  const amount = first.amount;
+  // receiveAll：每人→操作者；payAll：操作者→每人
+  if (first.type === 'receive') {
+    const actorName = nicknameOf(first.toId);
+    return `${actorName}向所有人各收款${amount}`;
+  }
+  const actorName = nicknameOf(first.fromId);
+  return `${actorName}向所有人各付款${amount}`;
+}
+
+/**
+ * 播报转账；向所有人（多笔或 note=all）合并为一次播报
+ * @param {Array<{ fromId: string, toId: string, amount: number, type?: string, note?: string }>} entries
  * @param {(id: string) => string} nicknameOf
  */
 function announceTransfers(entries, nicknameOf) {
+  if (!entries || entries.length === 0) {
+    console.log('[tts] announceTransfers: 无流水，跳过播报');
+    return;
+  }
+  // 向所有人收付款：合并为一次播报，避免 N 人连播 N 句
+  const isBulk =
+    entries.length > 1 || (entries.length === 1 && entries[0].note === 'all');
+  if (isBulk) {
+    const text = formatBulkPaySpeech(entries, nicknameOf);
+    console.log(
+      `[tts] 合并播报（向所有人）笔数=${entries.length} type=${entries[0].type}`
+    );
+    enqueue(text);
+    return;
+  }
   for (const e of entries) {
     enqueue(
       formatPaySpeech({
@@ -114,5 +150,6 @@ module.exports = {
   enqueue,
   announceTransfers,
   formatPaySpeech,
+  formatBulkPaySpeech,
   resolveVoice,
 };

@@ -323,6 +323,10 @@ body {
 }
 
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   padding: 0.5rem 0.85rem;
   border: none;
   border-radius: 6px;
@@ -330,6 +334,18 @@ body {
   font-weight: 600;
   cursor: pointer;
   color: #fff;
+}
+
+/* 收付款按钮旁的箭头图标 */
+.btn-icon {
+  width: 0.95em;
+  height: 0.95em;
+  flex-shrink: 0;
+  display: block;
+}
+
+.btn-label {
+  line-height: 1.2;
 }
 
 .btn-pay {

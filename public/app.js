@@ -9,6 +9,28 @@
 
   const STORAGE_KEY = 'mahjong_nickname';
 
+  // 收付款按钮旁的内联 SVG：付款=钱出去(↑)，收款=钱进来(↓)
+  const ICON_PAY =
+    '<svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
+    '<path fill="currentColor" d="M8 14.5a.75.75 0 0 1-.75-.75V5.56L4.53 8.28a.75.75 0 0 1-1.06-1.06l4-4a.75.75 0 0 1 1.06 0l4 4a.75.75 0 1 1-1.06 1.06L8.75 5.56v8.19a.75.75 0 0 1-.75.75z"/>' +
+    '</svg>';
+  const ICON_RECV =
+    '<svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
+    '<path fill="currentColor" d="M8 1.5a.75.75 0 0 1 .75.75v8.19l2.72-2.72a.75.75 0 1 1 1.06 1.06l-4 4a.75.75 0 0 1-1.06 0l-4-4a.75.75 0 0 1 1.06-1.06l2.72 2.72V2.25A.75.75 0 0 1 8 1.5z"/>' +
+    '</svg>';
+
+  /**
+   * 给按钮填入图标 + 文案（innerHTML，图标为固定 SVG 常量）
+   * @param {HTMLButtonElement} btn
+   * @param {'pay'|'receive'} kind
+   * @param {string} label
+   */
+  function setActionButtonContent(btn, kind, label) {
+    const icon = kind === 'pay' ? ICON_PAY : ICON_RECV;
+    btn.innerHTML = icon + '<span class="btn-label">' + label + '</span>';
+    console.log('[ui] 设置操作按钮内容', kind, label);
+  }
+
   /** @type {import('socket.io-client').Socket} */
   const socket = io({
     autoConnect: true,
@@ -278,7 +300,7 @@
     const payBtn = document.createElement('button');
     payBtn.type = 'button';
     payBtn.className = 'btn btn-pay';
-    payBtn.textContent = '付款';
+    setActionButtonContent(payBtn, 'pay', '付款');
     payBtn.addEventListener('click', () => {
       // 先选金额，再弹确认
       openAmountPicker({
@@ -294,7 +316,7 @@
     const recvBtn = document.createElement('button');
     recvBtn.type = 'button';
     recvBtn.className = 'btn btn-recv';
-    recvBtn.textContent = '收款';
+    setActionButtonContent(recvBtn, 'receive', '收款');
     recvBtn.addEventListener('click', () => {
       openAmountPicker({
         title: '选择收款金额',
